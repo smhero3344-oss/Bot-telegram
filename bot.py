@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 بوت استضافة خاص بـ [سميتك] — كيقبل ملفات .py و .zip
-مصمم باش يخدم على Railway مع StayPresent
+مصمم باش يخدم على Railway
 """
 
 import os
@@ -18,7 +18,6 @@ from pathlib import Path
 import telebot
 from telebot import types
 import psutil
-import staypresent
 
 # ================== الإعدادات ==================
 # ⚠️ غير هادو بالقيم ديالك
@@ -27,7 +26,7 @@ ADMIN_IDS = [int(x) for x in os.environ.get("ADMIN_IDS", "8781171465").split(","
 # ================================================
 
 # مسارات المجلدات
-BASE_DIR = Path(file).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent
 UPLOAD_DIR = BASE_DIR / "hosted_bots"
 UPLOAD_DIR.mkdir(exist_ok=True)
 DB_PATH = BASE_DIR / "hosting.db"
@@ -42,7 +41,7 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s"
 )
-logger = logging.getLogger(name)
+logger = logging.getLogger(__name__)
 
 # تهيئة البوت
 bot = telebot.TeleBot(BOT_TOKEN)
@@ -365,8 +364,7 @@ def make_control_markup(fname, running):
 
 
 # ================== الحفاظ على التشغيل ==================
-if name == "main":
+if __name__ == "__main__":
     init_db()
     logger.info("البوت بدا.")
-    # StayPresent كيشغل Flask server فـ الخلفية باش Railway ما يوقفش الخدمة
-    staypresent.run(lambda: bot.infinity_polling(timeout=30, long_polling_timeout=30))
+    bot.infinity_polling(timeout=30, long_polling_timeout=30)
